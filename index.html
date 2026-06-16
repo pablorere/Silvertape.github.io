@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTTP Playground & Visualizer | Aprende HTTP Paso a Paso</title>
+  <!-- Google Fonts: Outfit for UI, JetBrains Mono for code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <div class="logo-icon"><i class="fa-solid fa-network-wired"></i></div>
+        <div class="logo-text">
+          <h1>HTTP<span>Quest</span></h1>
+          <p>Visualiza, experimenta y domina las peticiones y respuestas HTTP</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="#quick-guide" class="btn btn-secondary"><i class="fa-solid fa-book"></i> Guía Rápida</a>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Section 1: Request Builder -->
+      <section class="panel request-panel">
+        <div class="panel-header">
+          <span class="panel-badge">1</span>
+          <h2>Construir Petición (Request)</h2>
+        </div>
+        <div class="panel-content">
+          <!-- Method & URL -->
+          <div class="input-group row-group">
+            <div class="select-wrapper method-select-wrapper">
+              <select id="request-method">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="DELETE">DELETE</option>
+              </select>
+            </div>
+            <div class="input-wrapper url-wrapper">
+              <input type="text" id="request-url" value="https://jsonplaceholder.typicode.com/posts/1" placeholder="URL de la API">
+            </div>
+          </div>
+
+          <!-- URL Presets -->
+          <div class="presets-container">
+            <span class="label">Plantillas:</span>
+            <div class="presets">
+              <button class="preset-btn active" data-method="GET" data-url="https://jsonplaceholder.typicode.com/posts/1" data-body-type="none">GET Objeto</button>
+              <button class="preset-btn" data-method="GET" data-url="https://jsonplaceholder.typicode.com/posts" data-body-type="none">GET Lista</button>
+              <button class="preset-btn" data-method="POST" data-url="https://jsonplaceholder.typicode.com/posts" data-body-type="json">POST Crear</button>
+              <button class="preset-btn" data-method="PUT" data-url="https://jsonplaceholder.typicode.com/posts/1" data-body-type="json">PUT Editar</button>
+              <button class="preset-btn" data-method="DELETE" data-url="https://jsonplaceholder.typicode.com/posts/1" data-body-type="none">DELETE Borrar</button>
+            </div>
+          </div>
+
+          <!-- Headers & Body Tabs -->
+          <div class="tabs-container">
+            <div class="tabs-header">
+              <button class="tab-btn active" data-tab="headers">Headers (<span id="headers-count">1</span>)</button>
+              <button class="tab-btn" data-tab="body" id="body-tab-btn" disabled>Body (JSON)</button>
+            </div>
+            <div class="tabs-content">
+              <!-- Headers Tab -->
+              <div class="tab-pane active" id="tab-headers">
+                <div class="headers-list" id="headers-list">
+                  <div class="header-row header-default">
+                    <input type="text" class="header-key" value="Accept" readonly>
+                    <input type="text" class="header-value" value="application/json" readonly>
+                    <button class="btn-remove-header" disabled><i class="fa-solid fa-lock"></i></button>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline" id="btn-add-header"><i class="fa-solid fa-plus"></i> Añadir Header</button>
+              </div>
+              
+              <!-- Body Tab -->
+              <div class="tab-pane" id="tab-body">
+                <div class="code-editor-container">
+                  <textarea id="request-body" placeholder='{
+  "title": "Mi primera petición",
+  "body": "Esto es el contenido del body",
+  "userId": 1
+}'></textarea>
+                  <div class="editor-status" id="body-validation">JSON Válido</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <button class="btn btn-primary btn-block" id="btn-send-request">
+            <span>Enviar Petición</span>
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 2: Flow & Wire Visualizer -->
+      <section class="panel visualizer-panel">
+        <div class="panel-header">
+          <span class="panel-badge">2</span>
+          <h2>Flujo y Datos "En la Red"</h2>
+        </div>
+        <div class="panel-content scrollable">
+          <!-- Flow animation state -->
+          <div class="http-flow-diagram">
+            <div class="node node-client active">
+              <i class="fa-solid fa-laptop-code"></i>
+              <span>Cliente</span>
+            </div>
+            <div class="flow-line" id="flow-line">
+              <div class="flow-pulse"></div>
+            </div>
+            <div class="node node-server">
+              <i class="fa-solid fa-server"></i>
+              <span>Servidor</span>
+            </div>
+          </div>
+
+          <!-- Raw Data representation -->
+          <div class="raw-data-section">
+            <div class="raw-section-header">
+              <h3>Texto Plano de la Petición (Request String)</h3>
+              <button class="btn-copy-raw" data-target="raw-request-text" title="Copiar texto"><i class="fa-regular fa-copy"></i></button>
+            </div>
+            <div class="code-block">
+              <pre><code class="language-http" id="raw-request-text">GET /posts/1 HTTP/1.1
+Host: jsonplaceholder.typicode.com
+Accept: application/json
+User-Agent: Mozilla/5.0...</code></pre>
+            </div>
+            <p class="explanation-text" id="request-raw-explanation">
+              Esta es la cadena de texto exacta que el navegador envía al servidor a través de la conexión TCP.
+            </p>
+          </div>
+
+          <div class="raw-data-section">
+            <div class="raw-section-header">
+              <h3>Texto Plano de la Respuesta (Response String)</h3>
+              <button class="btn-copy-raw" data-target="raw-response-text" title="Copiar texto"><i class="fa-regular fa-copy"></i></button>
+            </div>
+            <div class="code-block">
+              <pre><code class="language-http" id="raw-response-text">Esperando petición...</code></pre>
+            </div>
+            <p class="explanation-text" id="response-raw-explanation">
+              Aquí aparecerá la cabecera de respuesta con el código de estado devuelto por el servidor.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Response Inspector -->
+      <section class="panel response-panel">
+        <div class="panel-header">
+          <span class="panel-badge">3</span>
+          <h2>Inspeccionar Respuesta (Response)</h2>
+        </div>
+        <div class="panel-content scrollable">
+          <!-- Response Status Badge -->
+          <div class="status-container empty" id="status-container">
+            <div class="status-code" id="response-status">-</div>
+            <div class="status-text" id="response-status-text">Sin Enviar</div>
+            <div class="status-description" id="response-status-desc">Haz clic en "Enviar Petición" para iniciar.</div>
+          </div>
+
+          <!-- Response Tabs -->
+          <div class="tabs-container response-tabs">
+            <div class="tabs-header">
+              <button class="tab-btn active" data-tab="res-body">Body</button>
+              <button class="tab-btn" data-tab="res-headers">Headers</button>
+              <button class="tab-btn" data-tab="res-code">Código Útil</button>
+            </div>
+            <div class="tabs-content">
+              <!-- Response Body Tab -->
+              <div class="tab-pane active" id="tab-res-body">
+                <div class="code-editor-container readonly">
+                  <pre><code class="language-json" id="response-body-content">// El JSON de respuesta aparecerá aquí</code></pre>
+                </div>
+              </div>
+              
+              <!-- Response Headers Tab -->
+              <div class="tab-pane" id="tab-res-headers">
+                <table class="headers-table">
+                  <thead>
+                    <tr>
+                      <th>Header</th>
+                      <th>Valor</th>
+                    </tr>
+                  </thead>
+                  <tbody id="response-headers-list">
+                    <tr>
+                      <td colspan="2" class="empty-table">No hay headers disponibles. Realiza una petición.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Code Snippet Tab -->
+              <div class="tab-pane" id="tab-res-code">
+                <div class="code-snippet-selector">
+                  <button class="snippet-btn active" data-lang="js-fetch">JavaScript (fetch)</button>
+                  <button class="snippet-btn" data-lang="curl">cURL (Terminal)</button>
+                  <button class="snippet-btn" data-lang="express">Express.js (Servidor)</button>
+                </div>
+                <div class="code-editor-container readonly">
+                  <pre><code class="language-javascript" id="code-snippet-content">// Código generado</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Section 4: Deep-dive Guide & Portfolio Entry -->
+    <footer class="app-footer-guide" id="quick-guide">
+      <div class="guide-header">
+        <h2><i class="fa-solid fa-graduation-cap"></i> Todo lo que debes saber sobre HTTP</h2>
+        <p>Una guía conceptual interactiva para tu portafolio personal</p>
+      </div>
+
+      <div class="guide-grid">
+        <!-- Card 1: Anatomía de una Petición -->
+        <div class="guide-card">
+          <div class="card-icon"><i class="fa-solid fa-paper-plane"></i></div>
+          <h3>1. La Petición (Request)</h3>
+          <p>Enviada por el cliente (tú) al servidor. Consta de 3 partes principales:</p>
+          <ul>
+            <li><strong>Método (o Verbo):</strong> Define la acción que queremos hacer (GET, POST, PUT, DELETE).</li>
+            <li><strong>Headers (Cabeceras):</strong> Metadatos sobre la petición. Ej: <code>Content-Type: application/json</code> le avisa al servidor que le enviamos datos en formato JSON.</li>
+            <li><strong>Body (Cuerpo):</strong> Los datos que enviamos al servidor (habitual en POST y PUT, raro en GET y DELETE).</li>
+          </ul>
+        </div>
+
+        <!-- Card 2: Anatomía de una Respuesta -->
+        <div class="guide-card">
+          <div class="card-icon"><i class="fa-solid fa-reply"></i></div>
+          <h3>2. La Respuesta (Response)</h3>
+          <p>Enviada por el servidor de vuelta al cliente. Consta de:</p>
+          <ul>
+            <li><strong>Código de Estado (Status Code):</strong> Tres números que resumen el resultado de la petición.</li>
+            <li><strong>Headers de Respuesta:</strong> Metadatos del servidor. Ej: <code>Content-Type: application/json</code> o políticas de seguridad (CORS).</li>
+            <li><strong>Body de Respuesta:</strong> La información solicitada (ej. un JSON, HTML o imagen).</li>
+          </ul>
+        </div>
+
+        <!-- Card 3: Códigos de Estado -->
+        <div class="guide-card">
+          <div class="card-icon"><i class="fa-solid fa-circle-info"></i></div>
+          <h3>3. Códigos de Estado Clave</h3>
+          <p>Clasificados por el primer dígito:</p>
+          <ul>
+            <li><strong>2xx (Éxito):</strong> <code>200 OK</code> (Petición completada con éxito) o <code>201 Created</code> (Recurso creado).</li>
+            <li><strong>3xx (Redirección):</strong> <code>301 Moved Permanently</code> (El recurso se movió a otra URL).</li>
+            <li><strong>4xx (Error del Cliente):</strong> <code>400 Bad Request</code> (Datos inválidos), <code>401 Unauthorized</code> (Falta autenticación), o <code>404 Not Found</code> (No existe).</li>
+            <li><strong>5xx (Error del Servidor):</strong> <code>500 Internal Server Error</code> (El servidor falló al procesar).</li>
+          </ul>
+        </div>
+
+        <!-- Card 4: Métodos HTTP (Verbos) -->
+        <div class="guide-card">
+          <div class="card-icon"><i class="fa-solid fa-gears"></i></div>
+          <h3>4. Métodos HTTP y Semántica</h3>
+          <p>El estándar REST utiliza los métodos para definir operaciones CRUD:</p>
+          <ul>
+            <li><strong>GET:</strong> Lee o recupera información. Es <em>seguro</em> e <em>idempotente</em> (no cambia datos en el servidor).</li>
+            <li><strong>POST:</strong> Crea un nuevo recurso. Envía datos en el body. No es idempotente.</li>
+            <li><strong>PUT:</strong> Reemplaza por completo un recurso existente con datos nuevos del body. Es idempotente.</li>
+            <li><strong>DELETE:</strong> Elimina un recurso específico. Es idempotente.</li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
